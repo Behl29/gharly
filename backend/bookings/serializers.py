@@ -89,9 +89,9 @@ class BookingSerializer(serializers.ModelSerializer):
         # Date cannot be in the past
         today = timezone.localdate()
 
-        if booking_date < today:
+        if booking_date < today or (booking_date == today and start_time <= timezone.localtime().time()):
             raise serializers.ValidationError(
-                {"booking_date": "Booking date cannot be in the past."}
+                {"booking_date": "Choose a future date and time."}
             )
 
         # Calculate end time
@@ -227,9 +227,9 @@ class BookingRescheduleSerializer(serializers.Serializer):
 
         booking = self.context.get("booking")
 
-        if new_date < timezone.localdate():
+        if datetime.combine(new_date, new_start_time) <= timezone.localtime().replace(tzinfo=None):
             raise serializers.ValidationError(
-                "Booking date cannot be in the past."
+                "Choose a future date and time."
             )
 
         if booking:
@@ -248,6 +248,8 @@ class BookingRescheduleSerializer(serializers.Serializer):
             + timedelta(hours=duration_hours)
         ).time()
 
+        if new_end_time <= new_start_time:
+            raise serializers.ValidationError("Booking must finish on the same day.")
         attrs["new_end_time"] = new_end_time
 
         return attrs

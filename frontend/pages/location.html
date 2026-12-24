@@ -52,8 +52,8 @@
                     document.getElementById("savedAddresses").style.display = "block";
                     document.getElementById("addressList").innerHTML = addresses.map(a => `
                         <button type="button" class="btn btn-soft" onclick="selectAddress(${a.id})">
-                            ${a.house_number}, ${a.street}<br>
-                            <small>${a.city} - ${a.pincode}</small>
+                            ${escapeHTML(a.house_number)}, ${escapeHTML(a.street)}<br>
+                            <small>${escapeHTML(a.city)} - ${escapeHTML(a.pincode)}</small>
                         </button>
                     `).join('');
                 }

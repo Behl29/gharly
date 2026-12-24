@@ -54,7 +54,7 @@
                         <div class="summary-row"><span>Time</span><b>${b.start_time} - ${b.end_time}</b></div>
                         <div class="summary-row"><span>Price</span><strong>₹${b.price}</strong></div>
                     </div>
-                    ${b.customer_notes ? `<p style="margin-top:15px"><b>Notes:</b> ${b.customer_notes}</p>` : ''}
+                    ${b.customer_notes ? `<p style="margin-top:15px"><b>Notes:</b> ${escapeHTML(b.customer_notes)}</p>` : ''}
                     ${b.start_otp && ['CONFIRMED'].includes(b.status) ? `
                         <div style="margin-top:20px;padding:15px;background:var(--soft);border-radius:8px;text-align:center">
                             <p class="muted">Share this OTP with partner to start</p>

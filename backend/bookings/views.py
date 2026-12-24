@@ -41,14 +41,14 @@ class BookingAssignmentView(generics.CreateAPIView):
     serializer_class = BookingAssignmentSerializer
     permission_classes = [permissions.IsAdminUser]
 
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
 
         booking = get_object_or_404(
-            Booking,
+            Booking.objects.select_for_update(),
             pk=kwargs["pk"]
         )
 
-        booking = Booking.objects.get(pk=kwargs["pk"])
         if booking.status not in [
             Booking.Status.PENDING,
             Booking.Status.NO_PARTNER,
@@ -71,7 +71,7 @@ class BookingAssignmentView(generics.CreateAPIView):
             raise_exception=True
         )
 
-        partner = PartnerProfile.objects.get(
+        partner = PartnerProfile.objects.select_for_update().get(
             id=serializer.validated_data["partner_id"]
         )
 
@@ -167,7 +167,10 @@ class PartnerAssignmentActionView(generics.UpdateAPIView):
     serializer_class = PartnerAssignmentActionSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def update(self, request, *args, **kwargs):
+        initial = self.get_object()
+        Booking.objects.select_for_update().get(pk=initial.booking_id)
         assignment = self.get_object()
         if assignment.rejected_at is not None:
             return Response({"error": "Inactive assignment."}, status=400)
@@ -341,8 +344,11 @@ class PartnerStartJobView(generics.UpdateAPIView):
     serializer_class = PartnerJobActionSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def update(self, request, *args, **kwargs):
 
+        initial = self.get_object()
+        Booking.objects.select_for_update().get(pk=initial.booking_id)
         assignment = self.get_object()
         if assignment.rejected_at is not None:
             return Response({"error": "Inactive assignment."}, status=400)
@@ -459,8 +465,11 @@ class PartnerCompleteJobView(generics.UpdateAPIView):
     serializer_class = PartnerCompleteJobSerializer
     permission_classes = [permissions.IsAuthenticated]
 
+    @transaction.atomic
     def update(self, request, *args, **kwargs):
 
+        initial = self.get_object()
+        Booking.objects.select_for_update().get(pk=initial.booking_id)
         assignment = self.get_object()
         if assignment.rejected_at is not None:
             return Response({"error": "Inactive assignment."}, status=400)
@@ -628,9 +637,10 @@ class CustomerBookingCancelView(generics.UpdateAPIView):
             customer=self.request.user
         )
 
+    @transaction.atomic
     def update(self, request, *args, **kwargs):
 
-        booking = self.get_object()
+        booking = get_object_or_404(self.get_queryset().select_for_update(), pk=kwargs["pk"])
 
         cancellable_statuses = [
             Booking.Status.PENDING,
@@ -731,8 +741,9 @@ class CustomerBookingRescheduleView(generics.UpdateAPIView):
             "address"
         )
 
+    @transaction.atomic
     def update(self, request, *args, **kwargs):
-        booking = self.get_object()
+        booking = get_object_or_404(self.get_queryset().select_for_update(), pk=kwargs["pk"])
 
         reschedulable_statuses = [
             Booking.Status.PENDING,

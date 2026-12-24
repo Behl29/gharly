@@ -36,6 +36,8 @@ class PartnerRegistrationSerializer(serializers.ModelSerializer):
         ]
 
     def validate_phone(self, value):
+        if not value.isdigit() or len(value) != 10:
+            raise serializers.ValidationError("Enter a 10 digit phone number.")
         if User.objects.filter(phone=value).exists():
             raise serializers.ValidationError(
                 "This phone number is already registered."
@@ -118,6 +120,8 @@ class PartnerProfileSerializer(serializers.ModelSerializer):
 
 
 class PartnerAvailabilitySerializer(serializers.ModelSerializer):
+    day_of_week = serializers.IntegerField(min_value=0, max_value=6)
+
 
     class Meta:
         model = PartnerAvailability

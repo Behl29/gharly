@@ -52,8 +52,8 @@
                 list.innerHTML = notifications.map(n => `
                     <div class="list-item" onclick="markRead(${n.id})" style="cursor:pointer;${!n.is_read ? 'background:var(--soft);' : ''}">
                         <span>
-                            <b>${n.title}</b><br>
-                            <small class="muted">${n.message}</small><br>
+                            <b>${escapeHTML(n.title)}</b><br>
+                            <small class="muted">${escapeHTML(n.message)}</small><br>
                             <small class="muted">${new Date(n.created_at).toLocaleString()}</small>
                         </span>
                         <span class="badge ${n.is_read ? 'badge-green' : 'badge-yellow'}">${n.is_read ? 'Read' : 'New'}</span>

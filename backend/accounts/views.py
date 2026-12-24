@@ -1,3 +1,6 @@
+from django.db import transaction
+from rest_framework.exceptions import PermissionDenied
+from .serializers import ProfileEditSerializer
 from django.conf import settings
 import secrets
 from datetime import timedelta
@@ -206,6 +209,23 @@ class MeView(APIView):
         return Response(UserSerializer(request.user).data)
 
 
+    @transaction.atomic
+    def patch(self, request):
+        if request.user.role != User.Role.CUSTOMER:
+            raise PermissionDenied("Customer profile required.")
+        form = ProfileEditSerializer(data=request.data, partial=True)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        if "email" in data:
+            request.user.email = data.pop("email")
+            request.user.save(update_fields=["email", "updated_at"])
+        profile = request.user.customer_profile
+        for field, value in data.items():
+            setattr(profile, field, value)
+        profile.save()
+        return Response(UserSerializer(request.user).data)
+
+
 class AddressListCreateView(generics.ListCreateAPIView):
     serializer_class = AddressSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -216,6 +236,8 @@ class AddressListCreateView(generics.ListCreateAPIView):
         ).order_by("-created_at")
 
     def perform_create(self, serializer):
+        if self.request.user.role != User.Role.CUSTOMER:
+            raise PermissionDenied("Customer account required.")
         serializer.save(
             customer=self.request.user.customer_profile
         )

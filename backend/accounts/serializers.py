@@ -43,6 +43,11 @@ class AddressSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
+    def validate_phone(self, value):
+        if not value.isdigit() or len(value) != 10:
+            raise serializers.ValidationError("Enter a 10 digit phone number.")
+        return value
+
     first_name = serializers.CharField(write_only=True)
     last_name = serializers.CharField(
         write_only=True,
@@ -158,3 +163,8 @@ class VerifyOTPSerializer(serializers.Serializer):
             )
 
         return value
+
+class ProfileEditSerializer(serializers.Serializer):
+    first_name = serializers.CharField(max_length=100)
+    last_name = serializers.CharField(max_length=100, allow_blank=True)
+    email = serializers.EmailField(allow_blank=True)

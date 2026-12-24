@@ -71,7 +71,6 @@ LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Kolkata"
 USE_I18N = True
 USE_TZ = True
-STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOWED_ORIGINS = ["http://localhost:5500", "http://127.0.0.1:5500"]
@@ -91,3 +90,26 @@ CORS_ALLOW_METHODS = [
     "DELETE",
     "OPTIONS",
 ]
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+if os.getenv("DATABASE_URL"):
+    import dj_database_url
+    DATABASES["default"] = dj_database_url.config(conn_max_age=60, conn_health_checks=True)
+elif os.getenv("RENDER"):
+    raise RuntimeError("Render requires persistent DATABASE_URL")
+
+if not DEBUG:
+    MIDDLEWARE.insert(2, "whitenoise.middleware.WhiteNoiseMiddleware")
+    WHITENOISE_ROOT = BASE_DIR.parent / "frontend"
+    WHITENOISE_INDEX_FILE = True
+    WHITENOISE_MAX_AGE = 0
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    CORS_ALLOWED_ORIGINS = []
+    if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+        hostname = os.environ["RENDER_EXTERNAL_HOSTNAME"]
+        ALLOWED_HOSTS = [hostname]
+        CSRF_TRUSTED_ORIGINS = ["https://" + hostname]
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+        SECURE_SSL_REDIRECT = True
+        SECURE_HSTS_SECONDS = 3600

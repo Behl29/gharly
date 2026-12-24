@@ -3,7 +3,14 @@
  * Handles all API requests with JWT authentication
  */
 
-const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
+const localDemo = location.port === "5500" && ["localhost", "127.0.0.1"].includes(location.hostname);
+const API_BASE_URL = localDemo ? "http://127.0.0.1:8000/api/v1" : "/api/v1";
+
+function escapeHTML(value) {
+    const span = document.createElement("span");
+    span.textContent = value ?? "";
+    return span.innerHTML;
+}
 
 async function apiRequest(endpoint, options = {}) {
     let token = localStorage.getItem("access_token");

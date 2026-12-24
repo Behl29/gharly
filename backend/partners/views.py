@@ -7,11 +7,18 @@ from rest_framework.exceptions import PermissionDenied
 
 
 
+class IsPartner(permissions.BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and hasattr(request.user, "partner_profile")
+
+
 class PartnerProfileView(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsPartner]
     serializer_class=PartnerProfileSerializer
     def get_object(self): return self.request.user.partner_profile
 
 class AvailabilityView(generics.ListCreateAPIView):
+    permission_classes = [IsPartner]
     serializer_class=PartnerAvailabilitySerializer
     def get_queryset(self): return PartnerAvailability.objects.filter(partner=self.request.user.partner_profile)
     def perform_create(self, serializer): serializer.save(partner=self.request.user.partner_profile)
@@ -35,6 +42,7 @@ class PartnerRegistrationView(generics.CreateAPIView):
         )    
 
 class PartnerKYCView(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsPartner]
 
     serializer_class = PartnerKYCSubmissionSerializer
 
@@ -229,6 +237,7 @@ class AdminPartnerApprovalView(generics.UpdateAPIView):
         })
 
 class PartnerServiceView(generics.ListCreateAPIView):
+    permission_classes = [IsPartner]
 
     serializer_class = PartnerServiceSerializer
 
@@ -248,9 +257,12 @@ class PartnerServiceView(generics.ListCreateAPIView):
                 "Partner must be approved before selecting services."
             )
 
-        serializer.save(partner=partner)
+        serializer.instance, _ = PartnerService.objects.get_or_create(
+            partner=partner, service=serializer.validated_data["service"],
+            defaults=serializer.validated_data)
 
 class PartnerServiceAreaView(generics.ListCreateAPIView):
+    permission_classes = [IsPartner]
 
     serializer_class = PartnerServiceAreaSerializer
 
@@ -269,4 +281,6 @@ class PartnerServiceAreaView(generics.ListCreateAPIView):
                 "Partner must be approved before adding service areas."
             )
 
-        serializer.save(partner=partner)
+        data = serializer.validated_data
+        serializer.instance, _ = PartnerServiceArea.objects.get_or_create(
+            partner=partner, locality=data["locality"], pincode=data["pincode"], defaults=data)

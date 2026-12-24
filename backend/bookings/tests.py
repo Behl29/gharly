@@ -71,3 +71,46 @@ class WorkflowTests(APITestCase):
                                  {"new_date":self.slot["booking_date"],"new_start_time":"14:00"}, "put")
         self.assertEqual(result["status"], "PENDING")
         self.assertFalse(Booking.objects.get(pk=pk).assignments.filter(rejected_at=None).exists())
+
+    def test_partner_setup_and_access(self):
+        for url in ["partners/me/", "partners/availability/", "partners/kyc/", "partners/services/", "partners/service-areas/"]:
+            self.request_as(self.customer, url, method="get", expected=403)
+        self.request_as(self.worker, "accounts/addresses/", dict(house_number="1",locality="West",pincode="124507"),expected=403)
+        self.request_as(self.worker, "partners/availability/", dict(day_of_week=7,start_time="09:00",end_time="12:00"),expected=400)
+        for _ in range(2):
+            self.request_as(self.worker, "partners/services/", {"service":self.slot["service"]}, expected=201)
+            self.request_as(self.worker, "partners/service-areas/", dict(locality="Park", pincode="124508"),expected=201)
+        self.assertEqual(self.partner.service_areas.filter(pincode="124508").count(),1)
+
+    def test_profile_changes_persist(self):
+        self.request_as(self.customer,"accounts/me/",dict(first_name="Test",email="test@example.org",role="ADMIN"),"patch")
+        self.customer.refresh_from_db()
+        profile = self.request_as(self.customer,"accounts/me/",method="get")
+        self.assertEqual(profile["role"],"CUSTOMER")
+        self.assertEqual(profile["first_name"],"Test")
+        self.assertEqual(profile["email"],"test@example.org")
+
+    def test_registration_jwt_and_otp(self):
+        data = dict(first_name="Test", phone="9000000042", password="TestPassword!")
+        self.request_as(None, "accounts/register/", data,expected=201)
+        self.request_as(None, "accounts/register/", data,expected=400)
+        auth = self.request_as(None, "accounts/login/", data)
+        self.assertIn("access", self.request_as(None,"token/refresh/",dict(refresh=auth["refresh"])))
+        phone = dict(phone=data["phone"])
+        otp = self.request_as(None,"accounts/send-otp/",phone)["otp"]
+        self.request_as(None,"accounts/verify-otp/",dict(**phone,otp=otp))
+        self.request_as(None,"accounts/verify-otp/",dict(**phone,otp=otp),expected=400)
+        with self.settings(DEBUG=False):
+            self.request_as(None,"accounts/send-otp/",phone,expected=503)
+
+    def test_reject_reassign_and_read_notifications(self):
+        pk = self.book()
+        aid = self.assign(pk)["assignment_id"]
+        url = f"bookings/assignments/{aid}/action/"
+        self.request_as(self.worker,url,dict(action="REJECT",rejection_reason="Unavailable"),"put")
+        self.assign(pk)
+        self.request_as(self.worker,url,dict(action="ACCEPT"),"put",400)
+        n = self.request_as(self.worker,"notifications/",method="get")[0]
+        self.request_as(self.customer,f'notifications/{n["id"]}/read/',{},"patch",404)
+        self.request_as(self.worker,"notifications/mark-all-read/",{},"patch")
+        self.assertEqual(self.request_as(self.worker,"notifications/unread-count/",method="get")["unread_count"],0)

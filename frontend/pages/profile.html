@@ -132,13 +132,19 @@
             document.getElementById("editError").style.display = "none";
             document.getElementById("editSuccess").style.display = "none";
 
-            document.getElementById("editSuccess").textContent = "Profile updated!";
-            document.getElementById("editSuccess").style.display = "block";
-            
-            const firstName = document.getElementById("firstName").value;
-            const lastName = document.getElementById("lastName").value;
-            document.getElementById("userName").textContent = firstName + ' ' + lastName;
-            document.getElementById("userEmail").textContent = document.getElementById("email").value;
+            try {
+                await apiRequest("/accounts/me/", {method:"PATCH", body:JSON.stringify({
+                    first_name: document.getElementById("firstName").value,
+                    last_name: document.getElementById("lastName").value,
+                    email: document.getElementById("email").value
+                })});
+                await loadProfile();
+                document.getElementById("editSuccess").textContent = "Profile updated!";
+                document.getElementById("editSuccess").style.display = "block";
+            } catch (error) {
+                document.getElementById("editError").textContent = error.message;
+                document.getElementById("editError").style.display = "block";
+            }
         });
 
         loadProfile();
