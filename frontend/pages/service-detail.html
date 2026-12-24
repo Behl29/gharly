@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Service Detail — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="/pages/services.html" class="text-link" style="margin-bottom:20px;display:inline-block">← Back to Services</a>
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">SERVICE</span>
+                    <h1 id="serviceTitle">Loading...</h1>
+                </div>
+            </div>
+            <p id="serviceDesc" class="muted"></p>
+            <div class="card" style="margin-top:28px;max-width:500px">
+                <h3>Choose duration</h3>
+                <div id="durationsGrid" class="grid-2" style="margin-top:15px">
+                    <p class="muted">Loading...</p>
+                </div>
+                <a id="continueBtn" class="btn btn-primary" href="/pages/location.html" style="width:100%;margin-top:20px;display:none">Continue →</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        let selectedDuration = null;
+
+        async function loadService() {
+            const id = new URLSearchParams(location.search).get('id');
+            if (!id) { window.location.href = '/pages/services.html'; return; }
+
+            try {
+                const services = await apiRequest("/services/");
+                const service = services.find(s => s.id == id);
+                
+                if (!service) { window.location.href = '/pages/services.html'; return; }
+
+                document.getElementById("serviceTitle").textContent = service.name;
+                document.getElementById("serviceDesc").textContent = service.description;
+                localStorage.setItem("gharly_service_id", service.id);
+                localStorage.setItem("gharly_service", service.name);
+
+                const grid = document.getElementById("durationsGrid");
+                if (service.durations?.length) {
+                    grid.innerHTML = service.durations.map(d => `
+                        <button class="btn btn-soft" data-duration-id="${d.id}" data-hours="${d.duration_hours}" data-price="${d.price}" onclick="pickDuration(this)">
+                            ${d.duration_hours} Hours<br>₹${d.price}
+                        </button>
+                    `).join('');
+                } else {
+                    grid.innerHTML = '<p class="muted">No durations available.</p>';
+                }
+            } catch (e) {
+                document.getElementById("serviceTitle").textContent = "Error loading service";
+            }
+        }
+
+        function pickDuration(btn) {
+            document.querySelectorAll('#durationsGrid button').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-soft');
+            });
+            btn.classList.add('btn-primary');
+            btn.classList.remove('btn-soft');
+            
+            localStorage.setItem("gharly_duration_id", btn.dataset.durationId);
+            localStorage.setItem("gharly_duration", btn.dataset.hours);
+            localStorage.setItem("gharly_price", btn.dataset.price);
+            
+            document.getElementById("continueBtn").style.display = "block";
+        }
+
+        loadService();
+    </script>
+</body>
+</html>

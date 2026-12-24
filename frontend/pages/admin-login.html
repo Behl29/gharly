@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin Login — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <main class="section container" style="max-width:560px">
+        <a class="brand" href="../index.html"><span class="brand-mark">G</span>Gharly</a>
+        <div class="form-card" style="margin-top:50px">
+            <span class="eyebrow">ADMIN LOGIN</span>
+            <h1>Admin Panel</h1>
+            <form id="loginForm">
+                <input id="phone" class="field" placeholder="Mobile Number (10 digits)" maxlength="10" required>
+                <input id="password" class="field" type="password" placeholder="Password" required>
+                <p id="error" style="display:none;color:#C94A4A;margin-top:12px"></p>
+                <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Login</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const errorEl = document.getElementById("error");
+
+        loginForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            errorEl.style.display = "none";
+
+            const phone = document.getElementById("phone").value.trim();
+            const password = document.getElementById("password").value;
+
+            try {
+                const data = await apiRequest("/accounts/login/", {
+                    method: "POST",
+                    body: JSON.stringify({ phone, password })
+                });
+
+                // Check if user is admin
+                if (data.user.role !== "ADMIN") {
+                    errorEl.textContent = "This login is for admins only.";
+                    errorEl.style.display = "block";
+                    return;
+                }
+
+                localStorage.setItem("access_token", data.access);
+                localStorage.setItem("refresh_token", data.refresh);
+                localStorage.setItem("gharly_user", JSON.stringify(data.user));
+                
+                window.location.href = "../admin/dashboard.html";
+            } catch (err) {
+                errorEl.textContent = err.message || "Login failed";
+                errorEl.style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>

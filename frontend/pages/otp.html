@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>OTP — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a class="brand" href="../index.html">
+        <span class="brand-mark">G</span>Gharly
+    </a>
+    <a class="btn btn-outline" href="../index.html">Home</a>
+</header>
+
+<main class="section container" style="max-width:560px">
+    <div class="form-card">
+        <span class="eyebrow">VERIFY NUMBER</span>
+        <h1>Enter your OTP</h1>
+        <p class="muted">Enter the 6-digit code sent to your mobile.</p>
+        <p id="phoneDisplay" class="muted" style="margin-top:10px"></p>
+
+        <form id="verifyOtpForm">
+            <input id="otp" class="field" maxlength="6" minlength="6" placeholder="••••••" 
+                   inputmode="numeric" autocomplete="one-time-code"
+                   style="text-align:center;letter-spacing:8px" required>
+            <p id="otpError" style="display:none;color:#C94A4A;margin-top:12px"></p>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Verify & Continue</button>
+        </form>
+    </div>
+</main>
+
+<script src="../js/auth.js"></script>
+<script src="../js/api.js"></script>
+<script>
+    const phone = localStorage.getItem("login_phone");
+
+    // Redirect if no phone (direct access)
+    if (!phone) {
+        window.location.href = "/pages/login.html";
+    } else {
+        document.getElementById("phoneDisplay").textContent = `OTP sent to ${phone}`;
+    }
+
+    document.getElementById("verifyOtpForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        document.getElementById("otpError").style.display = "none";
+
+        const otp = document.getElementById("otp").value.trim();
+
+        try {
+            const data = await apiRequest("/accounts/verify-otp/", {
+                method: "POST",
+                body: JSON.stringify({ phone, otp })
+            });
+
+            // Save JWT
+            localStorage.setItem("access_token", data.access);
+            localStorage.setItem("refresh_token", data.refresh);
+            localStorage.setItem("gharly_user", JSON.stringify(data.user));
+
+            // Clear OTP data
+            localStorage.removeItem("dev_otp");
+            localStorage.removeItem("login_phone");
+
+            // Redirect based on role
+            redirectAfterLogin();
+        } catch (error) {
+            document.getElementById("otpError").textContent = error.message || "Invalid OTP.";
+            document.getElementById("otpError").style.display = "block";
+        }
+    });
+</script>
+
+</body>
+</html>

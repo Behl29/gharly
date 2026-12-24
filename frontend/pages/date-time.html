@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Date & Time — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="javascript:history.back()" class="text-link" style="margin-bottom:20px;display:inline-block">← Back</a>
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">STEP 3 OF 4</span>
+                    <h1>Choose a date & time</h1>
+                </div>
+            </div>
+            <div class="card" style="margin-top:28px;max-width:500px">
+                <form id="dateTimeForm">
+                    <label>Date</label>
+                    <input id="bookingDate" class="field" type="date" required>
+                    <label>Start time</label>
+                    <input id="startTime" class="field" type="time" required>
+                    <p id="error" style="display:none;color:#C94A4A;margin-top:12px"></p>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Continue →</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+
+        // Set min date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("bookingDate").min = today;
+        document.getElementById("bookingDate").value = today;
+
+        document.getElementById("dateTimeForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            
+            const date = document.getElementById("bookingDate").value;
+            const time = document.getElementById("startTime").value;
+
+            if (!date || !time) {
+                document.getElementById("error").textContent = "Please select date and time";
+                document.getElementById("error").style.display = "block";
+                return;
+            }
+
+            localStorage.setItem("gharly_booking_date", date);
+            localStorage.setItem("gharly_start_time", time);
+            window.location.href = "/pages/confirmation.html";
+        });
+    </script>
+</body>
+</html>

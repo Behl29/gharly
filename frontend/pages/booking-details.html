@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Booking Details — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="/pages/my-bookings.html" class="text-link" style="margin-bottom:20px;display:inline-block">← Back to Bookings</a>
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">BOOKING DETAILS</span>
+                    <h1 id="bookingTitle">Loading...</h1>
+                </div>
+            </div>
+            <div id="bookingContent" class="card" style="margin-top:28px;max-width:600px">
+                <p class="muted">Loading booking details...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+
+        const statusBadge = {
+            'PENDING': 'badge-yellow', 'ASSIGNED': 'badge-blue', 'CONFIRMED': 'badge-green',
+            'IN_PROGRESS': 'badge-blue', 'COMPLETED': 'badge-green', 'CANCELLED': 'badge-red'
+        };
+
+        async function loadBooking() {
+            const id = new URLSearchParams(location.search).get('id');
+            if (!id) { window.location.href = '/pages/my-bookings.html'; return; }
+
+            try {
+                const b = await apiRequest(`/bookings/${id}/`);
+                document.getElementById("bookingTitle").textContent = "#" + b.booking_number;
+                
+                document.getElementById("bookingContent").innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center">
+                        <h3>${b.service_name || 'Service'}</h3>
+                        <span class="badge ${statusBadge[b.status] || 'badge-yellow'}">${b.status}</span>
+                    </div>
+                    <div class="summary" style="margin-top:20px">
+                        <div class="summary-row"><span>Duration</span><b>${b.duration_hours || '-'} Hours</b></div>
+                        <div class="summary-row"><span>Date</span><b>${b.booking_date}</b></div>
+                        <div class="summary-row"><span>Time</span><b>${b.start_time} - ${b.end_time}</b></div>
+                        <div class="summary-row"><span>Price</span><strong>₹${b.price}</strong></div>
+                    </div>
+                    ${b.customer_notes ? `<p style="margin-top:15px"><b>Notes:</b> ${b.customer_notes}</p>` : ''}
+                    ${b.start_otp && ['CONFIRMED'].includes(b.status) ? `
+                        <div style="margin-top:20px;padding:15px;background:var(--soft);border-radius:8px;text-align:center">
+                            <p class="muted">Share this OTP with partner to start</p>
+                            <h2 style="letter-spacing:8px;margin-top:5px">${b.start_otp}</h2>
+                        </div>
+                    ` : ''}
+                    ${b.end_otp && b.status === 'IN_PROGRESS' ? `
+                        <div style="margin-top:20px;padding:15px;background:var(--soft);border-radius:8px;text-align:center">
+                            <p class="muted">Share this OTP to complete</p>
+                            <h2 style="letter-spacing:8px;margin-top:5px">${b.end_otp}</h2>
+                        </div>
+                    ` : ''}
+                    ${b.status === "COMPLETED" ? `<button class="btn btn-primary" onclick="rateBooking(${b.id})">Rate service</button>` : ""}
+                    ${['PENDING', 'ASSIGNED', 'CONFIRMED'].includes(b.status) ? `
+                        <div style="margin-top:20px;display:flex;gap:10px">
+                            <button class="btn btn-soft" onclick="rescheduleBooking(${b.id})">Reschedule</button>
+                            <button class="btn btn-outline" style="color:#C94A4A;border-color:#C94A4A" onclick="cancelBooking(${b.id})">Cancel</button>
+                        </div>
+                    ` : ''}
+                `;
+            } catch (e) {
+                document.getElementById("bookingContent").innerHTML = '<p class="muted">Unable to load booking.</p>';
+            }
+        }
+
+        async function rateBooking(booking) {
+            const rating = prompt("Rating from 1 to 5");
+            if (!rating) return;
+            try {
+                await apiRequest("/reviews/create/", {method:"POST",body:JSON.stringify({booking,rating,comment:prompt("Comment") || ""})});
+                alert("Review saved");
+            } catch (e) { alert(e.message); }
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm("Are you sure you want to cancel this booking?")) return;
+            try {
+                await apiRequest(`/bookings/${id}/cancel/`, { method: "PUT", body: JSON.stringify({ reason: "Customer cancelled" }) });
+                alert("Booking cancelled");
+                loadBooking();
+            } catch (e) { alert(e.message); }
+        }
+
+        function rescheduleBooking(id) {
+            window.location.href = `/pages/reschedule.html?id=${id}`;
+        }
+
+        loadBooking();
+    </script>
+</body>
+</html>

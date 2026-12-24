@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>My Profile — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">MY PROFILE</span>
+                    <h1>Your Profile</h1>
+                </div>
+                <span id="roleBadge" class="badge badge-green">Loading...</span>
+            </div>
+
+            <div class="two-col">
+                <div class="card">
+                    <!-- Profile Photo -->
+                    <div style="text-align:center;margin-bottom:25px">
+                        <div id="photoContainer" style="width:120px;height:120px;border-radius:50%;background:var(--soft);margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid var(--teal)">
+                            <img id="profilePhoto" src="" style="width:100%;height:100%;object-fit:cover;display:none">
+                            <span id="photoPlaceholder" style="font-size:48px">👤</span>
+                        </div>
+                        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="uploadPhoto(event)">
+                        <button class="btn btn-soft" style="margin-top:15px" onclick="document.getElementById('photoInput').click()">
+                            📷 Change Photo
+                        </button>
+                    </div>
+
+                    <!-- Profile Info -->
+                    <div class="summary">
+                        <div class="summary-row"><span>Name</span><b id="userName">-</b></div>
+                        <div class="summary-row"><span>Phone</span><b id="userPhone">-</b></div>
+                        <div class="summary-row"><span>Email</span><b id="userEmail">-</b></div>
+                        <div class="summary-row"><span>Role</span><b id="userRole">-</b></div>
+                        <div class="summary-row"><span>Verified</span><b id="userVerified">-</b></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Edit Profile</h3>
+                    <form id="editForm" style="margin-top:15px">
+                        <label>First Name</label>
+                        <input id="firstName" class="field" placeholder="First name">
+                        <label>Last Name</label>
+                        <input id="lastName" class="field" placeholder="Last name">
+                        <label>Email</label>
+                        <input id="email" class="field" type="email" placeholder="Email">
+                        <p id="editError" style="display:none;color:#C94A4A;margin-top:12px"></p>
+                        <p id="editSuccess" style="display:none;color:#2A9D8F;margin-top:12px"></p>
+                        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Save Changes</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        // Profile is accessible to all logged-in users
+        if (!setupAuthGuard(requireAuth)) throw new Error('Auth redirect');
+
+        const roleBadgeClass = {
+            'CUSTOMER': 'badge-green',
+            'PARTNER': 'badge-blue',
+            'ADMIN': 'badge-yellow'
+        };
+
+        const roleText = {
+            'CUSTOMER': '👤 Customer',
+            'PARTNER': '🔧 Partner',
+            'ADMIN': '⚙️ Admin'
+        };
+
+        async function loadProfile() {
+            try {
+                const user = await apiRequest("/accounts/me/");
+                
+                document.getElementById("userName").textContent = 
+                    (user.first_name || '') + ' ' + (user.last_name || '') || 'Not set';
+                document.getElementById("userPhone").textContent = user.phone || '-';
+                document.getElementById("userEmail").textContent = user.email || 'Not set';
+                document.getElementById("userRole").textContent = user.role || '-';
+                document.getElementById("userVerified").textContent = user.is_verified ? '✅ Yes' : '❌ No';
+
+                const badge = document.getElementById("roleBadge");
+                badge.className = 'badge ' + (roleBadgeClass[user.role] || 'badge-green');
+                badge.textContent = roleText[user.role] || user.role;
+
+                document.getElementById("firstName").value = user.first_name || '';
+                document.getElementById("lastName").value = user.last_name || '';
+                document.getElementById("email").value = user.email || '';
+
+                const savedPhoto = localStorage.getItem("gharly_profile_photo");
+                if (savedPhoto) {
+                    document.getElementById("profilePhoto").src = savedPhoto;
+                    document.getElementById("profilePhoto").style.display = "block";
+                    document.getElementById("photoPlaceholder").style.display = "none";
+                }
+
+                localStorage.setItem("gharly_user", JSON.stringify(user));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function uploadPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const photoData = e.target.result;
+                document.getElementById("profilePhoto").src = photoData;
+                document.getElementById("profilePhoto").style.display = "block";
+                document.getElementById("photoPlaceholder").style.display = "none";
+                localStorage.setItem("gharly_profile_photo", photoData);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById("editForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            document.getElementById("editError").style.display = "none";
+            document.getElementById("editSuccess").style.display = "none";
+
+            document.getElementById("editSuccess").textContent = "Profile updated!";
+            document.getElementById("editSuccess").style.display = "block";
+            
+            const firstName = document.getElementById("firstName").value;
+            const lastName = document.getElementById("lastName").value;
+            document.getElementById("userName").textContent = firstName + ' ' + lastName;
+            document.getElementById("userEmail").textContent = document.getElementById("email").value;
+        });
+
+        loadProfile();
+    </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Cancel Booking — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="javascript:history.back()" class="text-link" style="margin-bottom:20px;display:inline-block">← Back</a>
+            <div class="card" style="max-width:520px;text-align:center">
+                <h2>Cancel this booking?</h2>
+                <p class="muted">This action will cancel your current booking.</p>
+                <div style="margin-top:20px;display:flex;gap:10px;justify-content:center">
+                    <button class="btn btn-outline" onclick="history.back()">No, Go Back</button>
+                    <a class="btn btn-primary" style="background:#C94A4A" href="/pages/my-bookings.html">Yes, Cancel Booking</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+    </script>
+</body>
+</html>

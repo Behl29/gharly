@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Location — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="javascript:history.back()" class="text-link" style="margin-bottom:20px;display:inline-block">← Back</a>
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">STEP 2 OF 4</span>
+                    <h1>Where should we send help?</h1>
+                </div>
+            </div>
+            
+            <div id="savedAddresses" style="margin-top:20px;display:none">
+                <h3>Saved Addresses</h3>
+                <div id="addressList" class="grid-2" style="margin-bottom:20px"></div>
+            </div>
+
+            <div class="card" style="margin-top:28px;max-width:500px">
+                <h3>Add New Address</h3>
+                <form id="addressForm" style="margin-top:15px">
+                    <input id="house" class="field" placeholder="House / Flat number" required>
+                    <input id="street" class="field" placeholder="Street / Locality" required>
+                    <input id="landmark" class="field" placeholder="Landmark">
+                    <input id="pincode" class="field" placeholder="Pincode" maxlength="6" required>
+                    <input id="city" class="field" placeholder="City" value="Bahadurgarh" required>
+                    <p id="error" style="display:none;color:#C94A4A;margin-top:12px"></p>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Save & Continue →</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+
+        async function loadAddresses() {
+            try {
+                const addresses = await apiRequest("/accounts/addresses/");
+                if (addresses.length) {
+                    document.getElementById("savedAddresses").style.display = "block";
+                    document.getElementById("addressList").innerHTML = addresses.map(a => `
+                        <button type="button" class="btn btn-soft" onclick="selectAddress(${a.id})">
+                            ${a.house_number}, ${a.street}<br>
+                            <small>${a.city} - ${a.pincode}</small>
+                        </button>
+                    `).join('');
+                }
+            } catch (e) {}
+        }
+
+        function selectAddress(id) {
+            localStorage.setItem("gharly_address_id", id);
+            window.location.href = "/pages/date-time.html";
+        }
+
+        document.getElementById("addressForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            document.getElementById("error").style.display = "none";
+
+            try {
+                const data = await apiRequest("/accounts/addresses/", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        house_number: document.getElementById("house").value,
+                        street: document.getElementById("street").value,
+                        locality: document.getElementById("street").value,
+                        landmark: document.getElementById("landmark").value,
+                        pincode: document.getElementById("pincode").value,
+                        city: document.getElementById("city").value
+                    })
+                });
+                localStorage.setItem("gharly_address_id", data.id);
+                window.location.href = "/pages/date-time.html";
+            } catch (err) {
+                document.getElementById("error").textContent = err.message;
+                document.getElementById("error").style.display = "block";
+            }
+        });
+
+        loadAddresses();
+    </script>
+</body>
+</html>

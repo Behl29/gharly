@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Job In Progress — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">IN PROGRESS</span>
+                    <h1>Active Jobs</h1>
+                </div>
+            </div>
+            <div id="inProgressList">
+                <p class="muted">Loading...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+
+        async function loadInProgress() {
+            try {
+                const jobs = await apiRequest("/bookings/partner/in-progress/");
+                const list = document.getElementById("inProgressList");
+
+                if (!jobs.length) {
+                    list.innerHTML = `
+                        <div class="empty">
+                            <div class="empty-icon">✓</div>
+                            <h3>No active jobs</h3>
+                            <p class="muted">Jobs in progress will appear here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = jobs.map(j => `
+                    <div class="card" style="max-width:700px;margin-bottom:20px">
+                        <div style="display:flex;justify-content:space-between;align-items:center">
+                            <h3>${j.service_name || 'Service'}</h3>
+                            <span class="badge badge-blue">In progress</span>
+                        </div>
+                        <p class="muted">Started at ${j.actual_start_time || j.start_time}</p>
+                        <button class="btn btn-primary" style="margin-top:15px" onclick="completeJob(${j.id})">Mark as Completed</button>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById("inProgressList").innerHTML = '<p class="muted">Unable to load jobs.</p>';
+            }
+        }
+
+        async function completeJob(id) {
+            const otp = prompt("Enter customer's End OTP:");
+            if (!otp) return;
+            try {
+                await apiRequest(`/bookings/${id}/complete/`, {
+                    method: "PUT",
+                    body: JSON.stringify({ otp })
+                });
+                alert("Job completed!");
+                loadInProgress();
+            } catch (e) { alert(e.message); }
+        }
+
+        loadInProgress();
+    </script>
+</body>
+</html>

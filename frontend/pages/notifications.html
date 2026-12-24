@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Notifications — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">NOTIFICATIONS</span>
+                    <h1>Updates</h1>
+                </div>
+                <button id="markAllBtn" class="btn btn-soft" style="display:none" onclick="markAllRead()">Mark all read</button>
+            </div>
+            <div id="notificationsList" class="list">
+                <p class="muted">Loading...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+
+        async function loadNotifications() {
+            try {
+                const notifications = await apiRequest("/notifications/");
+                const list = document.getElementById("notificationsList");
+
+                if (!notifications.length) {
+                    list.innerHTML = `
+                        <div class="empty">
+                            <div class="empty-icon">🔔</div>
+                            <h3>No notifications</h3>
+                            <p class="muted">You're all caught up!</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const hasUnread = notifications.some(n => !n.is_read);
+                if (hasUnread) document.getElementById("markAllBtn").style.display = "block";
+
+                list.innerHTML = notifications.map(n => `
+                    <div class="list-item" onclick="markRead(${n.id})" style="cursor:pointer;${!n.is_read ? 'background:var(--soft);' : ''}">
+                        <span>
+                            <b>${n.title}</b><br>
+                            <small class="muted">${n.message}</small><br>
+                            <small class="muted">${new Date(n.created_at).toLocaleString()}</small>
+                        </span>
+                        <span class="badge ${n.is_read ? 'badge-green' : 'badge-yellow'}">${n.is_read ? 'Read' : 'New'}</span>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById("notificationsList").innerHTML = '<p class="muted">Unable to load notifications.</p>';
+            }
+        }
+
+        async function markRead(id) {
+            try {
+                await apiRequest(`/notifications/${id}/read/`, { method: "PATCH" });
+                loadNotifications();
+            } catch (e) {}
+        }
+
+        async function markAllRead() {
+            try {
+                await apiRequest("/notifications/mark-all-read/", { method: "PATCH" });
+                loadNotifications();
+            } catch (e) {}
+        }
+
+        loadNotifications();
+    </script>
+</body>
+</html>

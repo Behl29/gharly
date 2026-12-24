@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Gharly — Trusted Help for Your Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="navbar"><a class="brand" href="index.html"><span class="brand-mark">G</span>Gharly</a>
+        <nav><a href="#services">Services</a><a href="#how">How it works</a><a href="#trust">Why Gharly</a><a
+                href="pages/partner.html">Become a Partner</a></nav>
+        <a class="btn btn-outline" href="pages/login.html">Login</a>
+    </header>
+    <main>
+        <section class="hero container">
+            <div><span class="eyebrow">BAHADURGARH • OPENING SOON</span>
+                <h1>Trusted help<br>for your <span>home.</span></h1>
+                <p>Book reliable household help for cleaning, dishes, kitchen work, laundry and more — whenever you need
+                    it.</p>
+                <div class="hero-actions"><a class="btn btn-primary" href="pages/services.html">Book a Service →</a><a
+                        class="btn btn-soft" href="pages/partner.html">Become a Partner</a></div>
+                <div class="trust-row"><span>✓ Verified partners</span><span>✓ Flexible hours</span><span>✓ Local
+                        support</span></div>
+            </div>
+            <div class="hero-card">
+                <div class="hero-icon">⌂</div>
+                <div class="floating-card fc1"><b>Home Cleaning</b><small>From ₹299</small></div>
+                <div class="floating-card fc2"><b>Trusted Partner</b><small>★ 4.9 rating</small></div>
+            </div>
+        </section>
+        <section id="services" class="section container">
+            <div class="section-head">
+                <div><span class="eyebrow">OUR SERVICES</span>
+                    <h2>Help when you need it.</h2>
+                </div><a class="text-link" href="pages/services.html">View all →</a>
+            </div>
+            <div class="service-grid">
+                <a class="service-card" href="pages/service-detail.html?service=cleaning">
+                    <div class="service-icon">🧹</div>
+                    <h3>Home Cleaning</h3>
+                    <p>Fresh, clean spaces without the hassle.</p><span>From ₹299</span>
+                </a>
+                <a class="service-card" href="pages/service-detail.html?service=dishes">
+                    <div class="service-icon">🍽️</div>
+                    <h3>Dishwashing</h3>
+                    <p>Get the kitchen sink cleared quickly.</p><span>From ₹199</span>
+                </a>
+                <a class="service-card" href="pages/service-detail.html?service=kitchen">
+                    <div class="service-icon">🍳</div>
+                    <h3>Kitchen Help</h3>
+                    <p>Cleaning and everyday kitchen support.</p><span>From ₹249</span>
+                </a>
+                <a class="service-card" href="pages/service-detail.html?service=laundry">
+                    <div class="service-icon">🧺</div>
+                    <h3>Laundry & Folding</h3>
+                    <p>Wash-day support, folded and organised.</p><span>From ₹249</span>
+                </a>
+            </div>
+        </section>
+        <section id="how" class="section soft-section">
+            <div class="container">
+                <div class="section-head" style="justify-content:center">
+                    <div style="text-align:center"><span class="eyebrow">HOW IT WORKS</span>
+                        <h2>Simple from start to finish.</h2>
+                    </div>
+                </div>
+                <div class="steps">
+                    <div class="step"><b>01</b>
+                        <h3>Choose a service</h3>
+                        <p class="muted">Pick what your home needs.</p>
+                    </div>
+                    <div class="step"><b>02</b>
+                        <h3>Choose a slot</h3>
+                        <p class="muted">Tell us your location, date and time.</p>
+                    </div>
+                    <div class="step"><b>03</b>
+                        <h3>We send help</h3>
+                        <p class="muted">A Gharly partner gets the job done.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section id="trust" class="section container trust-section">
+            <div><span class="eyebrow">WHY GHARLY</span>
+                <h2>More than a marketplace.</h2>
+                <p class="muted">We’re building a local service where trust, reliability and support come first.</p>
+            </div>
+            <div class="trust-points">
+                <div class="trust-point"><strong>✓</strong><span><b>Verified partners</b><small class="muted">Identity
+                            and profile checks before approval.</small></span></div>
+                <div class="trust-point"><strong>✓</strong><span><b>Reliable service</b><small class="muted">Simple
+                            booking and partner assignment.</small></span></div>
+                <div class="trust-point"><strong>✓</strong><span><b>Local support</b><small class="muted">Starting in
+                            Bahadurgarh, close to home.</small></span></div>
+            </div>
+        </section>
+    </main>
+    <footer>
+        <div class="container footer-inner"><span class="brand"><span
+                    class="brand-mark">G</span>Gharly</span><span>Trusted help for your home.</span></div>
+    </footer>
+    <script src="js/auth.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // Update login button based on auth state
+        function updateNavButton() {
+            const loginBtn = document.querySelector('.navbar .btn-outline');
+            if (loginBtn) {
+                if (isLoggedIn()) {
+                    loginBtn.textContent = 'Dashboard';
+                    loginBtn.href = '#';
+                    loginBtn.onclick = function() { goHome(); return false; };
+                } else {
+                    loginBtn.textContent = 'Login';
+                    loginBtn.href = 'pages/login.html';
+                    loginBtn.onclick = null;
+                }
+            }
+        }
+        
+        // Initial update
+        updateNavButton();
+        
+        // Listen for logout in other tabs
+        window.addEventListener('storage', function(event) {
+            if (event.key === 'access_token') {
+                updateNavButton();
+            }
+        });
+        
+        // Also check on focus (when user comes back to this tab)
+        window.addEventListener('focus', updateNavButton);
+        window.addEventListener('pageshow', updateNavButton);
+
+        const icons = { 'Home Cleaning': '🧹', 'Dishwashing': '🍽️', 'Kitchen Help': '🍳', 'Laundry & Folding': '🧺' };
+        
+        async function loadHomeServices() {
+            try {
+                const services = await apiRequest("/services/");
+                const grid = document.querySelector(".service-grid");
+                if (services.length && grid) {
+                    grid.innerHTML = services.slice(0, 4).map(s => `
+                        <a class="service-card" href="pages/service-detail.html?id=${s.id}">
+                            <div class="service-icon">${icons[s.name] || '🏠'}</div>
+                            <h3>${s.name}</h3>
+                            <p>${s.description || ''}</p>
+                            <span>From ₹${s.durations?.[0]?.price || 299}</span>
+                        </a>
+                    `).join('');
+                }
+            } catch (e) { console.log('Services will load from static'); }
+        }
+        loadHomeServices();
+    </script>
+</body>
+
+</html>

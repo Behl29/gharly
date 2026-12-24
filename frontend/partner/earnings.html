@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Earnings — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">EARNINGS</span>
+                    <h1>Your earnings</h1>
+                </div>
+            </div>
+            <div id="kpiGrid" class="kpi-grid">
+                <div class="kpi"><small>This month</small><strong>₹0</strong></div>
+                <div class="kpi"><small>Jobs</small><strong>0</strong></div>
+                <div class="kpi"><small>Pending payout</small><strong>₹0</strong></div>
+                <div class="kpi"><small>Avg/job</small><strong>₹0</strong></div>
+            </div>
+            <div class="card">
+                <h3>Recent earnings</h3>
+                <div id="earningsList" class="list">
+                    <p class="muted">Loading...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+
+        async function loadEarnings() {
+            try {
+                const earnings = await apiRequest("/partners/earnings/");
+                document.getElementById("kpiGrid").innerHTML = `
+                    <div class="kpi"><small>This month</small><strong>₹${earnings.this_month || 0}</strong></div>
+                    <div class="kpi"><small>Jobs</small><strong>${earnings.total_jobs || 0}</strong></div>
+                    <div class="kpi"><small>Pending payout</small><strong>₹${earnings.pending || 0}</strong></div>
+                    <div class="kpi"><small>Avg/job</small><strong>₹${earnings.avg_per_job || 0}</strong></div>
+                `;
+
+                if (earnings.recent?.length) {
+                    document.getElementById("earningsList").innerHTML = earnings.recent.map(e => `
+                        <div class="list-item">
+                            <span>${e.service}<br><small class="muted">${e.date}</small></span>
+                            <b>₹${e.amount}</b>
+                        </div>
+                    `).join('');
+                } else {
+                    document.getElementById("earningsList").innerHTML = '<p class="muted">No earnings yet</p>';
+                }
+            } catch (e) {
+                document.getElementById("earningsList").innerHTML = '<p class="muted">No earnings yet</p>';
+            }
+        }
+
+        loadEarnings();
+    </script>
+</body>
+</html>

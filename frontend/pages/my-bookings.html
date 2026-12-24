@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>My Bookings — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">MY BOOKINGS</span>
+                    <h1 id="greeting">Your bookings</h1>
+                </div>
+                <a class="btn btn-primary" href="/pages/services.html">+ Book Service</a>
+            </div>
+            
+            <div id="bookingsList">
+                <p class="muted">Loading...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+
+        const user = getCurrentUser();
+        if (user) {
+            const hour = new Date().getHours();
+            const greet = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+            document.getElementById("greeting").textContent = `${greet}, ${user.first_name || 'there'}!`;
+        }
+
+        const statusBadge = {
+            'PENDING': 'badge-yellow',
+            'ASSIGNED': 'badge-blue',
+            'CONFIRMED': 'badge-green',
+            'IN_PROGRESS': 'badge-blue',
+            'COMPLETED': 'badge-green',
+            'CANCELLED': 'badge-red',
+            'NO_PARTNER': 'badge-red'
+        };
+
+        const statusText = {
+            'PENDING': 'Finding partner',
+            'ASSIGNED': 'Partner assigned',
+            'CONFIRMED': 'Confirmed',
+            'IN_PROGRESS': 'In progress',
+            'COMPLETED': 'Completed',
+            'CANCELLED': 'Cancelled',
+            'NO_PARTNER': 'No partner found'
+        };
+
+        async function loadBookings() {
+            try {
+                const bookings = await apiRequest("/bookings/my-bookings/");
+                const list = document.getElementById("bookingsList");
+
+                if (!bookings.length) {
+                    list.innerHTML = `
+                        <div class="empty">
+                            <div class="empty-icon">📋</div>
+                            <h3>No bookings yet</h3>
+                            <p class="muted">Book your first service to get started!</p>
+                            <a class="btn btn-primary" href="/pages/services.html" style="margin-top:15px">Book a Service</a>
+                        </div>`;
+                    return;
+                }
+
+                list.innerHTML = `
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Booking #</th>
+                                    <th>Service</th>
+                                    <th>Date & Time</th>
+                                    <th>Status</th>
+                                    <th>Price</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${bookings.map(b => `
+                                    <tr>
+                                        <td><b>#${b.booking_number}</b></td>
+                                        <td>${b.service_name || 'Service'}</td>
+                                        <td>${b.booking_date}<br><small class="muted">${b.start_time}</small></td>
+                                        <td><span class="badge ${statusBadge[b.status] || 'badge-yellow'}">${statusText[b.status] || b.status}</span></td>
+                                        <td>₹${b.price}</td>
+                                        <td><a class="btn btn-soft btn-sm" href="/pages/booking-details.html?id=${b.id}">View</a></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (e) {
+                document.getElementById("bookingsList").innerHTML = '<p class="muted">Unable to load bookings.</p>';
+            }
+        }
+        loadBookings();
+    </script>
+</body>
+</html>

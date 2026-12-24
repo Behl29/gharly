@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>New Job — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">NEW REQUESTS</span>
+                    <h1>Job Requests</h1>
+                </div>
+            </div>
+            <div id="requestsList">
+                <p class="muted">Loading...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+
+        async function loadRequests() {
+            try {
+                const jobs = await apiRequest("/bookings/partner/pending-requests/");
+                const list = document.getElementById("requestsList");
+
+                if (!jobs.length) {
+                    list.innerHTML = `
+                        <div class="empty">
+                            <div class="empty-icon">📋</div>
+                            <h3>No new requests</h3>
+                            <p class="muted">New job requests will appear here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = jobs.map(j => `
+                    <div class="card" style="max-width:650px;margin-bottom:20px">
+                        <span class="eyebrow">NEW JOB REQUEST</span>
+                        <h2>${j.service_name || 'Service'}</h2>
+                        <p class="muted">${j.booking_date} • ${j.start_time}</p>
+                        <h3>₹${j.price}</h3>
+                        <div style="margin-top:15px;display:flex;gap:10px">
+                            <button class="btn btn-primary" onclick="acceptJob(${j.id})">Accept Job</button>
+                            <button class="btn btn-outline" onclick="declineJob(${j.id})">Decline</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                document.getElementById("requestsList").innerHTML = '<p class="muted">Unable to load requests.</p>';
+            }
+        }
+
+        async function acceptJob(id) {
+            try {
+                await apiRequest(`/bookings/${id}/accept/`, { method: "PUT" });
+                alert("Job accepted!");
+                loadRequests();
+            } catch (e) { alert(e.message); }
+        }
+
+        async function declineJob(id) {
+            if (!confirm("Decline this job?")) return;
+            try {
+                await apiRequest(`/bookings/${id}/decline/`, { method: "PUT" });
+                loadRequests();
+            } catch (e) { alert(e.message); }
+        }
+
+        loadRequests();
+    </script>
+</body>
+</html>

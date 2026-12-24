@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Confirmation — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="javascript:history.back()" class="text-link" style="margin-bottom:20px;display:inline-block">← Back</a>
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">STEP 4 OF 4</span>
+                    <h1>Confirm your booking</h1>
+                </div>
+            </div>
+            <div class="card" style="margin-top:28px;max-width:500px">
+                <h3>Booking Summary</h3>
+                <div class="summary" style="margin-top:15px">
+                    <div class="summary-row"><span>Service</span><b id="sService">-</b></div>
+                    <div class="summary-row"><span>Duration</span><b id="sDuration">-</b></div>
+                    <div class="summary-row"><span>Date</span><b id="sDate">-</b></div>
+                    <div class="summary-row"><span>Time</span><b id="sTime">-</b></div>
+                    <div class="summary-row"><span>Total</span><strong id="sPrice">₹0</strong></div>
+                </div>
+                <label style="margin-top:20px">Notes (optional)</label>
+                <textarea id="notes" class="field" rows="2" placeholder="Any special instructions?"></textarea>
+                <p id="error" style="display:none;color:#C94A4A;margin-top:12px"></p>
+                <button id="confirmBtn" class="btn btn-primary" style="width:100%;margin-top:20px">Confirm Booking</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+
+        // Load booking summary
+        document.getElementById("sService").textContent = localStorage.getItem("gharly_service") || "-";
+        document.getElementById("sDuration").textContent = (localStorage.getItem("gharly_duration") || "-") + " Hours";
+        document.getElementById("sDate").textContent = localStorage.getItem("gharly_booking_date") || "-";
+        document.getElementById("sTime").textContent = localStorage.getItem("gharly_start_time") || "-";
+        document.getElementById("sPrice").textContent = "₹" + (localStorage.getItem("gharly_price") || "0");
+
+        document.getElementById("confirmBtn").addEventListener("click", async function() {
+            const btn = this;
+            btn.disabled = true;
+            btn.textContent = "Creating...";
+            document.getElementById("error").style.display = "none";
+
+            try {
+                const booking = await apiRequest("/bookings/", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        service: parseInt(localStorage.getItem("gharly_service_id")),
+                        duration: parseInt(localStorage.getItem("gharly_duration_id")),
+                        address: parseInt(localStorage.getItem("gharly_address_id")),
+                        booking_date: localStorage.getItem("gharly_booking_date"),
+                        start_time: localStorage.getItem("gharly_start_time"),
+                        customer_notes: document.getElementById("notes").value
+                    })
+                });
+
+                // Clear booking data
+                ["gharly_service", "gharly_service_id", "gharly_duration", "gharly_duration_id", 
+                 "gharly_price", "gharly_address_id", "gharly_booking_date", "gharly_start_time"]
+                .forEach(k => localStorage.removeItem(k));
+
+                localStorage.setItem("gharly_last_booking", JSON.stringify(booking));
+                window.location.href = "/pages/success.html";
+            } catch (err) {
+                document.getElementById("error").textContent = err.message;
+                document.getElementById("error").style.display = "block";
+                btn.disabled = false;
+                btn.textContent = "Confirm Booking";
+            }
+        });
+    </script>
+</body>
+</html>

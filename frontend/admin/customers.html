@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Customers — Gharly Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">CUSTOMERS</span>
+                    <h1>Customer management</h1>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Mobile</th>
+                            <th>Bookings</th>
+                            <th>Joined</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customersTable">
+                        <tr><td colspan="5" class="muted">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectAdminPage()) throw new Error('Auth redirect');
+
+        // Placeholder data
+        document.getElementById("customersTable").innerHTML = `
+            <tr>
+                <td>Priya Sharma</td>
+                <td>+91 98XXXXXX12</td>
+                <td>8</td>
+                <td>Aug 2026</td>
+                <td><span class="badge badge-green">Active</span></td>
+            </tr>
+            <tr>
+                <td>Rohit Kumar</td>
+                <td>+91 97XXXXXX22</td>
+                <td>4</td>
+                <td>Sep 2026</td>
+                <td><span class="badge badge-green">Active</span></td>
+            </tr>
+        `;
+    </script>
+</body>
+</html>

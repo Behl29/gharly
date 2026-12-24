@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Payments — Gharly Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">PAYMENTS</span>
+                    <h1>Payments & payouts</h1>
+                </div>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi"><small>Revenue</small><strong>₹2.4L</strong></div>
+                <div class="kpi"><small>Partner payouts</small><strong>₹1.7L</strong></div>
+                <div class="kpi"><small>Pending</small><strong>₹18.2K</strong></div>
+                <div class="kpi"><small>Refunds</small><strong>₹3.4K</strong></div>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#GH1024</td>
+                            <td>₹299</td>
+                            <td>UPI</td>
+                            <td><span class="badge badge-green">Paid</span></td>
+                        </tr>
+                        <tr>
+                            <td>#GH1021</td>
+                            <td>₹499</td>
+                            <td>Cash</td>
+                            <td><span class="badge badge-yellow">Pending</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectAdminPage()) throw new Error('Auth redirect');
+    </script>
+</body>
+</html>

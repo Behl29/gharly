@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Profile — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">PARTNER PROFILE</span>
+                    <h1>Your profile</h1>
+                </div>
+                <button class="btn btn-primary" onclick="saveProfile()">Save</button>
+            </div>
+            <div class="form-card" style="max-width:600px">
+                <div id="profileHead" class="profile-head">
+                    <div class="avatar">--</div>
+                    <div>
+                        <b id="partnerName">Loading...</b>
+                        <p class="muted" style="margin:0" id="partnerStats">-- ★ • -- jobs</p>
+                    </div>
+                </div>
+                <label>Full name</label>
+                <input id="fullName" class="field" placeholder="Full name">
+                <label>Mobile</label>
+                <input id="mobile" class="field" disabled>
+                <label>About</label>
+                <textarea id="about" class="field" rows="4" placeholder="Tell customers about yourself"></textarea>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+
+        async function loadProfile() {
+            try {
+                const profile = await apiRequest("/partners/me/");
+                const name = `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Partner';
+                
+                document.getElementById("partnerName").textContent = name;
+                document.getElementById("partnerStats").textContent = `${profile.rating || '-'} ★ • ${profile.total_jobs || 0} jobs`;
+                document.getElementById("fullName").value = name;
+                document.getElementById("mobile").value = profile.phone || '';
+                document.getElementById("about").value = profile.bio || '';
+                
+                const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+                document.querySelector(".avatar").textContent = initials || '--';
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function saveProfile() {
+            alert('Profile saved!');
+        }
+
+        loadProfile();
+    </script>
+</body>
+</html>

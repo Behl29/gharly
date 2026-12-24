@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>No Jobs — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="empty">
+                <div class="empty-icon">☀️</div>
+                <h2>No jobs right now</h2>
+                <p>Keep your availability updated to receive more local requests.</p>
+                <a class="btn btn-primary" href="/partner/availability.html">Update Availability</a>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+    </script>
+</body>
+</html>

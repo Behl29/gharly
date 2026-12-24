@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Reschedule — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="javascript:history.back()" class="text-link" style="margin-bottom:20px;display:inline-block">← Back</a>
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">RESCHEDULE</span>
+                    <h1>Choose a new slot</h1>
+                </div>
+            </div>
+            <div class="card" style="margin-top:28px;max-width:500px">
+                <form id="rescheduleForm">
+                    <label>Date</label>
+                    <input id="newDate" class="field" type="date" required>
+                    <label>Time</label>
+                    <input id="newTime" class="field" type="time" required>
+                    <p id="error" style="display:none;color:#C94A4A;margin-top:12px"></p>
+                    <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Confirm New Slot</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectCustomerPage()) throw new Error('Auth redirect');
+
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById("newDate").min = today;
+        document.getElementById("newDate").value = today;
+
+        document.getElementById("rescheduleForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const id = new URLSearchParams(location.search).get('id');
+            if (!id) { window.location.href = '/pages/my-bookings.html'; return; }
+
+            try {
+                await apiRequest(`/bookings/${id}/reschedule/`, {
+                    method: "PUT",
+                    body: JSON.stringify({
+                        new_date: document.getElementById("newDate").value,
+                        new_start_time: document.getElementById("newTime").value
+                    })
+                });
+                alert("Booking rescheduled!");
+                window.location.href = `/pages/booking-details.html?id=${id}`;
+            } catch (err) {
+                document.getElementById("error").textContent = err.message;
+                document.getElementById("error").style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>

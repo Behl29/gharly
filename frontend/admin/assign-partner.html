@@ -1,0 +1,44 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Assign Partner — Gharly Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">BOOKING #GH1024</span>
+                    <h1>Assign a partner</h1>
+                </div>
+            </div>
+            <div class="form-card" style="max-width:500px">
+                <div class="summary">
+                    <div class="summary-row"><span>Service</span><b>Home Cleaning</b></div>
+                    <div class="summary-row"><span>Slot</span><b>21 Sep • 11 AM</b></div>
+                    <div class="summary-row"><span>Area</span><b>Sector 2, Bahadurgarh</b></div>
+                </div>
+                <label style="display:block;margin-top:20px">Available partners</label>
+                <select class="field">
+                    <option>Rahul Sharma • 4.9 ★ • 1.2 km</option>
+                    <option>Neha Kumari • 4.8 ★ • 2.1 km</option>
+                    <option>Aarti Devi • 4.7 ★ • 2.5 km</option>
+                </select>
+                <button class="btn btn-primary" style="width:100%;margin-top:15px" onclick="alert('Partner assigned!')">Confirm Assignment</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectAdminPage()) throw new Error('Auth redirect');
+    </script>
+</body>
+</html>

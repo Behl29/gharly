@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Reviews — Gharly Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">REVIEWS</span>
+                    <h1>Customer reviews</h1>
+                </div>
+            </div>
+            <div class="list">
+                <div class="card">
+                    <b>Priya S. • 5 ★</b>
+                    <p class="muted">"Very punctual and professional."</p>
+                    <small class="muted">Home Cleaning • Rahul Sharma</small>
+                </div>
+                <div class="card">
+                    <b>Rohit K. • 5 ★</b>
+                    <p class="muted">"Great cleaning work."</p>
+                    <small class="muted">Dishwashing • Neha Kumari</small>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectAdminPage()) throw new Error('Auth redirect');
+    </script>
+</body>
+</html>

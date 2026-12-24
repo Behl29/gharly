@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Services — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">BOOK A SERVICE</span>
+                    <h1>What does your home need?</h1>
+                </div>
+            </div>
+            <p class="muted">Choose a service to get started.</p>
+            <div id="serviceGrid" class="service-grid" style="margin-top:30px">
+                <p class="muted">Loading services...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        const icons = { 'Home Cleaning': '🧹', 'Dishwashing': '🍽️', 'Kitchen Help': '🍳', 'Laundry & Folding': '🧺' };
+
+        async function loadServices() {
+            try {
+                const services = await apiRequest("/services/");
+                const grid = document.getElementById("serviceGrid");
+                
+                if (!services.length) {
+                    grid.innerHTML = '<p class="muted">No services available.</p>';
+                    return;
+                }
+
+                grid.innerHTML = services.map(s => `
+                    <a class="service-card" href="/pages/service-detail.html?id=${s.id}">
+                        <div class="service-icon">${icons[s.name] || '🏠'}</div>
+                        <h3>${s.name}</h3>
+                        <p>${s.description || ''}</p>
+                        <span>From ₹${s.durations?.[0]?.price || s.base_price || 299}</span>
+                    </a>
+                `).join('');
+            } catch (e) {
+                document.getElementById("serviceGrid").innerHTML = '<p class="muted">Unable to load services.</p>';
+            }
+        }
+        loadServices();
+    </script>
+</body>
+</html>

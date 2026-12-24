@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Login — Gharly</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<main class="section container" style="max-width:560px">
+
+    <a class="brand" href="../index.html">
+        <span class="brand-mark">G</span>Gharly
+    </a>
+
+    <div class="form-card" style="margin-top:50px">
+
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Login to Gharly</h1>
+
+        <!-- Login Type Tabs -->
+        <div style="display:flex;gap:10px;margin:20px 0">
+            <button id="tabOtp" class="btn btn-primary" onclick="showTab('otp')">Login with OTP</button>
+            <button id="tabPassword" class="btn btn-soft" onclick="showTab('password')">Login with Password</button>
+        </div>
+
+        <!-- OTP Login Form -->
+        <form id="otpForm">
+            <input id="otpPhone" class="field" placeholder="Mobile Number (10 digits)" type="tel" maxlength="10" required>
+            <p id="otpError" style="display:none;color:#C94A4A;margin-top:12px"></p>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Send OTP</button>
+        </form>
+
+        <!-- Password Login Form -->
+        <form id="passwordForm" style="display:none">
+            <input id="passPhone" class="field" placeholder="Mobile Number (10 digits)" type="tel" maxlength="10" required>
+            <input id="passPassword" class="field" type="password" placeholder="Password" required>
+            <p id="passError" style="display:none;color:#C94A4A;margin-top:12px"></p>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:15px">Login</button>
+        </form>
+
+        <p class="muted" style="margin-top:20px;text-align:center">
+            New user? <a href="register.html">Register here</a> | 
+            <a href="partner-register.html">Become a Partner</a>
+            | <a href="partner-login.html">Partner login</a> | <a href="admin-login.html">Admin login</a>
+        </p>
+
+    </div>
+
+</main>
+
+<script src="../js/auth.js"></script>
+<script src="../js/api.js"></script>
+<script>
+    // Setup login page protection
+    setupLoginPageProtection();
+
+    function showTab(tab) {
+        if (tab === 'otp') {
+            document.getElementById('otpForm').style.display = 'block';
+            document.getElementById('passwordForm').style.display = 'none';
+            document.getElementById('tabOtp').className = 'btn btn-primary';
+            document.getElementById('tabPassword').className = 'btn btn-soft';
+        } else {
+            document.getElementById('otpForm').style.display = 'none';
+            document.getElementById('passwordForm').style.display = 'block';
+            document.getElementById('tabOtp').className = 'btn btn-soft';
+            document.getElementById('tabPassword').className = 'btn btn-primary';
+        }
+    }
+
+    // OTP Login
+    document.getElementById("otpForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        document.getElementById("otpError").style.display = "none";
+
+        const phone = document.getElementById("otpPhone").value.trim();
+
+        try {
+            const data = await apiRequest("/accounts/send-otp/", {
+                method: "POST",
+                body: JSON.stringify({ phone })
+            });
+
+            localStorage.setItem("login_phone", phone);
+            localStorage.setItem("dev_otp", data.otp);
+            
+            alert("Your OTP is: " + data.otp);
+            window.location.href = "otp.html";
+        } catch (err) {
+            document.getElementById("otpError").textContent = err.message;
+            document.getElementById("otpError").style.display = "block";
+        }
+    });
+
+    // Password Login
+    document.getElementById("passwordForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        document.getElementById("passError").style.display = "none";
+
+        const phone = document.getElementById("passPhone").value.trim();
+        const password = document.getElementById("passPassword").value;
+
+        try {
+            const data = await apiRequest("/accounts/login/", {
+                method: "POST",
+                body: JSON.stringify({ phone, password })
+            });
+
+            localStorage.setItem("access_token", data.access);
+            localStorage.setItem("refresh_token", data.refresh);
+            localStorage.setItem("gharly_user", JSON.stringify(data.user));
+
+            // Redirect based on role
+            redirectAfterLogin();
+        } catch (err) {
+            document.getElementById("passError").textContent = err.message;
+            document.getElementById("passError").style.display = "block";
+        }
+    });
+</script>
+
+</body>
+</html>

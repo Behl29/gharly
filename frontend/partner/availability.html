@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Availability — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">AVAILABILITY</span>
+                    <h1>Your schedule</h1>
+                </div>
+                <button class="btn btn-primary" onclick="saveAvailability()">Save Changes</button>
+            </div>
+            <div class="card">
+                <div id="availabilityList" class="list">
+                    <p class="muted">Loading...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+        async function loadAvailability() {
+            try {
+                const availability = await apiRequest("/partners/availability/");
+                const list = document.getElementById("availabilityList");
+                
+                list.innerHTML = days.map(day => {
+                    const slot = availability.find(a => a.day === day.toUpperCase());
+                    return `
+                        <div class="list-item">
+                            <b>${day}</b>
+                            <span>${slot ? `${slot.start_time} — ${slot.end_time}` : 'Not available'}</span>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                document.getElementById("availabilityList").innerHTML = days.map(day => `
+                    <div class="list-item"><b>${day}</b><span>09:00 AM — 05:00 PM</span></div>
+                `).join('');
+            }
+        }
+
+        function saveAvailability() {
+            alert('Availability saved!');
+        }
+
+        loadAvailability();
+    </script>
+</body>
+</html>

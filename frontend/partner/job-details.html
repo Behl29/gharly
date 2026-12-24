@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>Job Details — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <a href="/partner/jobs.html" class="text-link" style="margin-bottom:20px;display:inline-block">← Back to Jobs</a>
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">JOB DETAILS</span>
+                    <h1 id="jobTitle">Loading...</h1>
+                </div>
+                <span id="statusBadge" class="badge badge-yellow">Loading</span>
+            </div>
+            <div class="two-col">
+                <div class="card">
+                    <h3>Booking</h3>
+                    <div id="jobDetails" class="summary">
+                        <p class="muted">Loading...</p>
+                    </div>
+                    <div id="jobActions" style="margin-top:20px"></div>
+                </div>
+                <div class="card">
+                    <h3>Customer note</h3>
+                    <p id="customerNote" class="muted">No notes</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+
+        async function loadJob() {
+            const id = new URLSearchParams(location.search).get('id');
+            if (!id) { window.location.href = '/partner/jobs.html'; return; }
+
+            try {
+                const job = await apiRequest(`/bookings/${id}/`);
+                document.getElementById("jobTitle").textContent = job.service_name || 'Service';
+                document.getElementById("statusBadge").textContent = job.status;
+                document.getElementById("customerNote").textContent = job.customer_notes || 'No notes';
+
+                document.getElementById("jobDetails").innerHTML = `
+                    <div class="summary-row"><span>Date</span><b>${job.booking_date}</b></div>
+                    <div class="summary-row"><span>Time</span><b>${job.start_time} – ${job.end_time}</b></div>
+                    <div class="summary-row"><span>Earning</span><b>₹${job.price}</b></div>
+                `;
+
+                if (job.status === 'ASSIGNED' || job.status === 'CONFIRMED') {
+                    document.getElementById("jobActions").innerHTML = `
+                        <button class="btn btn-primary" onclick="startJob(${job.id})">Start Job</button>
+                    `;
+                }
+            } catch (e) {
+                document.getElementById("jobDetails").innerHTML = '<p class="muted">Unable to load job.</p>';
+            }
+        }
+
+        async function startJob(id) {
+            const otp = prompt("Enter customer's Start OTP:");
+            if (!otp) return;
+            try {
+                await apiRequest(`/bookings/${id}/start/`, {
+                    method: "PUT",
+                    body: JSON.stringify({ otp })
+                });
+                alert("Job started!");
+                loadJob();
+            } catch (e) { alert(e.message); }
+        }
+
+        loadJob();
+    </script>
+</body>
+</html>

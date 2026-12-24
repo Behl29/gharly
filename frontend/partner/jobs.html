@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>My Jobs — Gharly Partner</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+    <div class="page-layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main class="content">
+            <div class="topbar">
+                <div>
+                    <span class="eyebrow">MY JOBS</span>
+                    <h1>Your Jobs</h1>
+                </div>
+            </div>
+            <div id="jobsContent">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Booking #</th>
+                                <th>Service</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobsTable">
+                            <tr><td colspan="6" class="muted">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/sidebar.js"></script>
+    <script>
+        if (!protectPartnerPage()) throw new Error('Auth redirect');
+
+        const statusBadge = {
+            'ASSIGNED': ['badge-yellow', 'Assigned'],
+            'CONFIRMED': ['badge-green', 'Confirmed'],
+            'IN_PROGRESS': ['badge-blue', 'In Progress'],
+            'COMPLETED': ['badge-green', 'Completed'],
+            'CANCELLED': ['badge-red', 'Cancelled']
+        };
+
+        async function loadJobs() {
+            try {
+                const jobs = await apiRequest("/bookings/partner/my-jobs/");
+                const tbody = document.getElementById("jobsTable");
+
+                if (!jobs.length) {
+                    document.getElementById("jobsContent").innerHTML = `
+                        <div class="empty">
+                            <div class="empty-icon">📋</div>
+                            <h3>No jobs yet</h3>
+                            <p class="muted">Jobs will appear here once assigned to you.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = jobs.map(j => {
+                    const [badgeClass, badgeText] = statusBadge[j.status] || ['badge-yellow', j.status];
+                    return `
+                        <tr>
+                            <td><b>#${j.booking_number}</b></td>
+                            <td>${j.service_name || 'Service'}</td>
+                            <td>${j.booking_date}</td>
+                            <td>${j.start_time}</td>
+                            <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                            <td><a class="btn btn-soft btn-sm" href="/partner/job-details.html?id=${j.id}">View</a></td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                document.getElementById("jobsTable").innerHTML = '<tr><td colspan="6" class="muted">Unable to load jobs.</td></tr>';
+            }
+        }
+        loadJobs();
+    </script>
+</body>
+</html>
