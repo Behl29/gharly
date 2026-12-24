@@ -38,7 +38,7 @@
         if (!protectCustomerPage()) throw new Error('Auth redirect');
 
         // Set min date to today
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Kolkata'}).format(new Date());
         document.getElementById("bookingDate").min = today;
         document.getElementById("bookingDate").value = today;
 

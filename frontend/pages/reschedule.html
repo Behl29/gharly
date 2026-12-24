@@ -37,7 +37,7 @@
     <script>
         if (!protectCustomerPage()) throw new Error('Auth redirect');
 
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Kolkata'}).format(new Date());
         document.getElementById("newDate").min = today;
         document.getElementById("newDate").value = today;
 

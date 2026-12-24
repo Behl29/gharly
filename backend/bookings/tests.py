@@ -114,3 +114,14 @@ class WorkflowTests(APITestCase):
         self.request_as(self.customer,f'notifications/{n["id"]}/read/',{},"patch",404)
         self.request_as(self.worker,"notifications/mark-all-read/",{},"patch")
         self.assertEqual(self.request_as(self.worker,"notifications/unread-count/",method="get")["unread_count"],0)
+
+    def test_catalog_and_time_validation(self):
+        ServiceDuration.objects.filter(pk=self.slot["duration"]).update(is_active=False)
+        rows = self.request_as(None, "services/", method="get")
+        self.assertFalse(any(d["id"] == self.slot["duration"] for s in rows for d in s["durations"]))
+        ServiceDuration.objects.filter(pk=self.slot["duration"]).update(is_active=True)
+        self.request_as(self.customer,"bookings/",dict(self.slot,booking_date=str(timezone.localdate()),
+                                                       start_time="00:00"),expected=400)
+        pk = self.book()
+        self.request_as(self.customer,f"bookings/{pk}/reschedule/",
+                        dict(new_date=self.slot["booking_date"],new_start_time="23:59"),"put",400)

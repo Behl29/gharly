@@ -50,3 +50,29 @@ Rescheduling checks availability, closes the previous assignment and returns the
 From `backend/` run `venv/bin/python manage.py check` and `venv/bin/python manage.py test` with local SQLite. Tests use a separate database.
 
 This is a local MVP. The two dashboard.html files are the live staff and partner entry points. Other standalone admin and partner screens include older prototype reports, earnings and settings. Login OTP is returned in debug mode and disabled otherwise. KYC is simulated. Use fictional data only. Before deployment connect SMS, identity verification and payments, harden session storage and rate limits, test simultaneous assignments, and configure production hosts, HTTPS and secrets. Keep demo users and debug settings off public servers.
+
+## Hosted test environment
+
+[Open Gharly](https://gharly-behl29-0kpw.onrender.com/) on Render. Use **fictional test data only**. The free PostgreSQL database expires after 30 days. Free web instances sleep after 15 idle minutes. See [Render Free limits](https://render.com/docs/free). This is a separate database from the local demo.
+
+Register a new customer and partner. Sign in as a partner, submit simulated verification, then use the staff dashboard to verify and approve. The first deployment creates staff login 9000000003 with the generated GHARLY_STAFF_PASSWORD from the Render service environment. The local demo password does not apply. Changing that environment variable alone does not reset an existing staff account.
+
+Render builds with build.sh and starts Gunicorn after migrations, catalog initialization and staff setup. WhiteNoise serves the frontend alongside the API. Only the two dashboard entry points are supported for partner and staff operations. SMS login stays disabled in hosting.
+
+## Browser checks
+
+Use a disposable SQLite database, never the deployed service. The following commands assume dependencies from backend/requirements.txt are installed. Run in a separate shell from the repository root.
+
+```bash
+export DATABASE_URL="sqlite:///$(mktemp -d)/qa.sqlite3"
+export SECRET_KEY="$(python3 -c 'import secrets;print(secrets.token_urlsafe(48))')"
+export DEBUG=True
+py=backend/venv/bin/python
+$py backend/manage.py migrate
+$py backend/manage.py seed_services
+$py backend/manage.py demo
+$py backend/manage.py collectstatic --noinput
+DEBUG=False $py -m gunicorn --chdir backend config.wsgi --bind 127.0.0.1:8091
+```
+
+In another terminal run `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium`, then `node tests/browser.mjs`. The script checks registration, simulated verification, approval, profile persistence and mobile layout. It creates fictional users. Stop the temporary server with Ctrl+C.

@@ -53,7 +53,7 @@
                 if (service.durations?.length) {
                     grid.innerHTML = service.durations.map(d => `
                         <button class="btn btn-soft" data-duration-id="${d.id}" data-hours="${d.duration_hours}" data-price="${d.price}" onclick="pickDuration(this)">
-                            ${d.duration_hours} Hours<br>₹${d.price}
+                            ${d.duration_hours} ${d.duration_hours === 1 ? "Hour" : "Hours"}<br>₹${d.price}
                         </button>
                     `).join('');
                 } else {
